@@ -4,6 +4,13 @@ This document summarizes the current state of the MLX OpenCL backend, highlighti
 ---
 Nov. 7 2026
 
+H-JEPA L3
+
+<img width="3240" height="936" alt="hjepa_run_visualization l3" src="https://github.com/user-attachments/assets/4de952c2-38fd-4ae0-ae73-6d853dcaf55b" />
+
+
+Nov. 7 2026
+
 World Model? HJEPA
 
 <img width="2358" height="1470" alt="hjepa_run_visualization" src="https://github.com/user-attachments/assets/35fade4e-b291-4b76-99fe-1395a701ffa8" />
