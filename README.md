@@ -2,6 +2,12 @@
 
 This document summarizes the current state of the MLX OpenCL backend, highlighting key features, implemented primitives, and the overall progress. The backend aims to provide a complete, high‑performance OpenCL implementation of MLX’s core operations, with a focus on portability and distributed training.
 ---
+Nov. 26 2026
+If you know this, you know what I am talking about.
+
+<img width="384" height="384" alt="assembly_line_pick_place" src="https://github.com/user-attachments/assets/8b649cac-e152-4f63-950a-7b20721b82b6" />
+
+
 Nov. 7 2026
 
 H-JEPA L3
