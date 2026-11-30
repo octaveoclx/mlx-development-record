@@ -7,78 +7,78 @@ Dec. 1 2026
 
 King's Landing
 
-(base) a1@a1 ~ % clinfo
-Number of platforms                               2
-  Platform Name                                   ToBeNamedCL (Native Metal Compute & Subgroup Matrix)
-  Platform Vendor                                 ToBeNamedCL / Apple Metal
-  Platform Version                                OpenCL 3.1.2 ToBeNamedCL 1.2 (Direct Metal)
-  Platform Profile                                FULL_PROFILE
-  Platform Extensions                             cl_khr_icd cl_khr_extended_versioning cl_khr_il_program cl_khr_fp16 cl_khr_fp64 cl_ext_float_atomics cl_intel_bfloat16_conversions cl_khr_integer_dot_product cl_khr_extended_bit_ops cl_khr_suggested_local_work_size cl_khr_device_uuid cl_khr_spirv_queries cl_khr_command_buffer cl_khr_command_buffer_mutable_dispatch cl_khr_subgroups cl_khr_subgroup_extended_types cl_khr_subgroup_non_uniform_vote cl_khr_subgroup_ballot cl_khr_subgroup_non_uniform_arithmetic cl_khr_subgroup_shuffle cl_khr_subgroup_shuffle_relative cl_khr_subgroup_clustered_reduce cl_khr_subgroup_rotate cl_apple_simdgroup_matrix cl_ToBeNamed_coop_matrix cl_ToBeNamed_fp8 cl_intel_unified_shared_memory cl_ToBeNamed_gpu_address cl_ToBeNamed_gpu_address cl_ToBeNamed_indirect_dispatch cl_ToBeNamed_indirect_dispatch cl_apple_bfloat16 cl_mlx_ray_query cl_ToBeNamed_ray_query cl_ToBeNamed_ray_query
-  Platform Extensions with Version                cl_khr_icd                                                       0x400000 (1.0.0)
-                                                  cl_khr_extended_versioning                                       0x400000 (1.0.0)
-                                                  cl_khr_il_program                                                0x400000 (1.0.0)
-                                                  cl_khr_fp16                                                      0x400000 (1.0.0)
-                                                  cl_khr_fp64                                                      0x400000 (1.0.0)
-                                                  cl_ext_float_atomics                                             0x400000 (1.0.0)
-                                                  cl_intel_bfloat16_conversions                                    0x400000 (1.0.0)
-                                                  cl_khr_integer_dot_product                                       0x400000 (1.0.0)
-                                                  cl_khr_extended_bit_ops                                          0x400000 (1.0.0)
-                                                  cl_khr_suggested_local_work_size                                 0x400000 (1.0.0)
-                                                  cl_khr_device_uuid                                               0x400000 (1.0.0)
-                                                  cl_khr_spirv_queries                                             0x400000 (1.0.0)
-                                                  cl_khr_command_buffer                                              0x9005 (0.9.5)
-                                                  cl_khr_command_buffer_mutable_dispatch                             0x9005 (0.9.5)
-                                                  cl_khr_subgroups                                                 0x400000 (1.0.0)
-                                                  cl_khr_subgroup_extended_types                                   0x400000 (1.0.0)
-                                                  cl_khr_subgroup_non_uniform_vote                                 0x400000 (1.0.0)
-                                                  cl_khr_subgroup_ballot                                           0x400000 (1.0.0)
-                                                  cl_khr_subgroup_non_uniform_arithmetic                           0x400000 (1.0.0)
-                                                  cl_khr_subgroup_shuffle                                          0x400000 (1.0.0)
-                                                  cl_khr_subgroup_shuffle_relative                                 0x400000 (1.0.0)
-                                                  cl_khr_subgroup_clustered_reduce                                 0x400000 (1.0.0)
-                                                  cl_khr_subgroup_rotate                                           0x400000 (1.0.0)
-                                                  cl_apple_simdgroup_matrix                                        0x400000 (1.0.0)
-                                                  cl_ToBeNamed_coop_matrix                                         0x400000 (1.0.0)
-                                                  cl_ToBeNamed_fp8                                                 0x400000 (1.0.0)
-                                                  cl_intel_unified_shared_memory                                   0x400000 (1.0.0)
-                                                  cl_ToBeNamed_gpu_address                                         0x400000 (1.0.0)
-                                                  cl_ToBeNamed_gpu_address                                         0x400000 (1.0.0)
-                                                  cl_ToBeNamed_indirect_dispatch                                   0x400000 (1.0.0)
-                                                  cl_ToBeNamed_indirect_dispatch                                   0x400000 (1.0.0)
-                                                  cl_apple_bfloat16                                                0x400000 (1.0.0)
-                                                  cl_mlx_ray_query                                                 0x400000 (1.0.0)
-                                                  cl_ToBeNamed_ray_query                                           0x400000 (1.0.0)
-                                                  cl_ToBeNamed_ray_query                                           0x400000 (1.0.0)
-  Platform Numeric Version                        0xc01002 (3.1.2)
-  Platform Extensions function suffix             ToBeNamed
-  Platform Host timer resolution                  1ns
-
-  Platform Name                                   Apple
-  Platform Vendor                                 Apple
-  Platform Version                                OpenCL 1.2 (Aug  8 2026 15:27:26)
-  Platform Profile                                FULL_PROFILE
-  Platform Extensions                             cl_APPLE_SetMemObjectDestructor cl_APPLE_ContextLoggingFunctions cl_APPLE_clut cl_APPLE_query_kernel_names cl_APPLE_gl_sharing cl_khr_gl_event cl_khr_icd
-  Platform Extensions function suffix             oiw
-
-  Platform Name                                   ToBeNamedCL (Native Metal Compute & Subgroup Matrix)
-Number of devices                                 1
-  Device ID (this run)                            0x105b00798
-  Device Name                                     Apple M2 Max
-  Device Vendor                                   Apple
-  Device Vendor ID                                0x1027f00
-  Device Version                                  OpenCL 3.1.2 ToBeNamedCL
-  Device UUID                                     af5fc790-ecd9-516d-a77b-ae9c8ee62d05
-  Driver UUID                                     ed904faf-f9a5-52ba-8d22-dd8e8396707f
-  Valid Device LUID                               No
-  Device LUID                                     0000-000000000000
-  Device Node Mask                                0
-  Device Numeric Version                          0xc01002 (3.1.2)
-  Driver Version                                  ToBeNamedCL 1.2 (Metal 3/4, OpenCL 3.1.2)
-  Device OpenCL C Version                         OpenCL C 3.0 ToBeNamedCL
-  Device OpenCL C Numeric Version                 0xc00000 (3.0.0)
-  Device OpenCL C all versions                    OpenCL C                                                         0x400000 (1.0.0)
-                                                  OpenCL C                                                         0x401000 (1.1.0)
-                                                  OpenCL C                   
+	(base) a1@a1 ~ % clinfo
+	Number of platforms                               2
+	  Platform Name                                   ToBeNamedCL (Native Metal Compute & Subgroup Matrix)
+	  Platform Vendor                                 ToBeNamedCL / Apple Metal
+	  Platform Version                                OpenCL 3.1.2 ToBeNamedCL 1.2 (Direct Metal)
+	  Platform Profile                                FULL_PROFILE
+	  Platform Extensions                             cl_khr_icd cl_khr_extended_versioning cl_khr_il_program cl_khr_fp16 cl_khr_fp64 cl_ext_float_atomics cl_intel_bfloat16_conversions cl_khr_integer_dot_product cl_khr_extended_bit_ops cl_khr_suggested_local_work_size cl_khr_device_uuid cl_khr_spirv_queries cl_khr_command_buffer cl_khr_command_buffer_mutable_dispatch cl_khr_subgroups cl_khr_subgroup_extended_types cl_khr_subgroup_non_uniform_vote cl_khr_subgroup_ballot cl_khr_subgroup_non_uniform_arithmetic cl_khr_subgroup_shuffle cl_khr_subgroup_shuffle_relative cl_khr_subgroup_clustered_reduce cl_khr_subgroup_rotate cl_apple_simdgroup_matrix cl_ToBeNamed_coop_matrix cl_ToBeNamed_fp8 cl_intel_unified_shared_memory cl_ToBeNamed_gpu_address cl_ToBeNamed_gpu_address cl_ToBeNamed_indirect_dispatch cl_ToBeNamed_indirect_dispatch cl_apple_bfloat16 cl_mlx_ray_query cl_ToBeNamed_ray_query cl_ToBeNamed_ray_query
+	  Platform Extensions with Version                cl_khr_icd                                                       0x400000 (1.0.0)
+	                                                  cl_khr_extended_versioning                                       0x400000 (1.0.0)
+	                                                  cl_khr_il_program                                                0x400000 (1.0.0)
+	                                                  cl_khr_fp16                                                      0x400000 (1.0.0)
+	                                                  cl_khr_fp64                                                      0x400000 (1.0.0)
+	                                                  cl_ext_float_atomics                                             0x400000 (1.0.0)
+	                                                  cl_intel_bfloat16_conversions                                    0x400000 (1.0.0)
+	                                                  cl_khr_integer_dot_product                                       0x400000 (1.0.0)
+	                                                  cl_khr_extended_bit_ops                                          0x400000 (1.0.0)
+	                                                  cl_khr_suggested_local_work_size                                 0x400000 (1.0.0)
+	                                                  cl_khr_device_uuid                                               0x400000 (1.0.0)
+	                                                  cl_khr_spirv_queries                                             0x400000 (1.0.0)
+	                                                  cl_khr_command_buffer                                              0x9005 (0.9.5)
+	                                                  cl_khr_command_buffer_mutable_dispatch                             0x9005 (0.9.5)
+	                                                  cl_khr_subgroups                                                 0x400000 (1.0.0)
+	                                                  cl_khr_subgroup_extended_types                                   0x400000 (1.0.0)
+	                                                  cl_khr_subgroup_non_uniform_vote                                 0x400000 (1.0.0)
+	                                                  cl_khr_subgroup_ballot                                           0x400000 (1.0.0)
+	                                                  cl_khr_subgroup_non_uniform_arithmetic                           0x400000 (1.0.0)
+	                                                  cl_khr_subgroup_shuffle                                          0x400000 (1.0.0)
+	                                                  cl_khr_subgroup_shuffle_relative                                 0x400000 (1.0.0)
+	                                                  cl_khr_subgroup_clustered_reduce                                 0x400000 (1.0.0)
+	                                                  cl_khr_subgroup_rotate                                           0x400000 (1.0.0)
+	                                                  cl_apple_simdgroup_matrix                                        0x400000 (1.0.0)
+	                                                  cl_ToBeNamed_coop_matrix                                         0x400000 (1.0.0)
+	                                                  cl_ToBeNamed_fp8                                                 0x400000 (1.0.0)
+	                                                  cl_intel_unified_shared_memory                                   0x400000 (1.0.0)
+	                                                  cl_ToBeNamed_gpu_address                                         0x400000 (1.0.0)
+	                                                  cl_ToBeNamed_gpu_address                                         0x400000 (1.0.0)
+	                                                  cl_ToBeNamed_indirect_dispatch                                   0x400000 (1.0.0)
+	                                                  cl_ToBeNamed_indirect_dispatch                                   0x400000 (1.0.0)
+	                                                  cl_apple_bfloat16                                                0x400000 (1.0.0)
+	                                                  cl_mlx_ray_query                                                 0x400000 (1.0.0)
+	                                                  cl_ToBeNamed_ray_query                                           0x400000 (1.0.0)
+	                                                  cl_ToBeNamed_ray_query                                           0x400000 (1.0.0)
+	  Platform Numeric Version                        0xc01002 (3.1.2)
+	  Platform Extensions function suffix             ToBeNamed
+	  Platform Host timer resolution                  1ns
+	
+	  Platform Name                                   Apple
+	  Platform Vendor                                 Apple
+	  Platform Version                                OpenCL 1.2 (Aug  8 2026 15:27:26)
+	  Platform Profile                                FULL_PROFILE
+	  Platform Extensions                             cl_APPLE_SetMemObjectDestructor cl_APPLE_ContextLoggingFunctions cl_APPLE_clut cl_APPLE_query_kernel_names cl_APPLE_gl_sharing cl_khr_gl_event cl_khr_icd
+	  Platform Extensions function suffix             oiw
+	
+	  Platform Name                                   ToBeNamedCL (Native Metal Compute & Subgroup Matrix)
+	Number of devices                                 1
+	  Device ID (this run)                            0x105b00798
+	  Device Name                                     Apple M2 Max
+	  Device Vendor                                   Apple
+	  Device Vendor ID                                0x1027f00
+	  Device Version                                  OpenCL 3.1.2 ToBeNamedCL
+	  Device UUID                                     af5fc790-ecd9-516d-a77b-ae9c8ee62d05
+	  Driver UUID                                     ed904faf-f9a5-52ba-8d22-dd8e8396707f
+	  Valid Device LUID                               No
+	  Device LUID                                     0000-000000000000
+	  Device Node Mask                                0
+	  Device Numeric Version                          0xc01002 (3.1.2)
+	  Driver Version                                  ToBeNamedCL 1.2 (Metal 3/4, OpenCL 3.1.2)
+	  Device OpenCL C Version                         OpenCL C 3.0 ToBeNamedCL
+	  Device OpenCL C Numeric Version                 0xc00000 (3.0.0)
+	  Device OpenCL C all versions                    OpenCL C                                                         0x400000 (1.0.0)
+	                                                  OpenCL C                                                         0x401000 (1.1.0)
+	                                                  OpenCL C                   
 
 Nov. 27 2026
 
