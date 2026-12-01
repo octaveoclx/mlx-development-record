@@ -5,6 +5,26 @@ This document summarizes the current state of the MLX OpenCL backend, highlighti
 
 Dec. 1 2026
 
+[Test 1] Device #0 (GPU)         : Mali-G615 MC5 r1p3 (5 CUs)
+[Test 1] Device #1 (ACCELERATOR) : MediaTek APU (mtk-neuron_shim v7.2.4, Hardware NPU + ARM64 NEON Neural) (8 CUs)
+[Test 2] Zero-Copy AlignedPtr=0xb400007c74fa3000, GPU_VA=0x5fffe72000, HostPtr(GPU==NPU)=0xb400007c74fa3000 PASS
+[Test 3] Async Zero-Copy Pipeline (GPU pre -> NPU MatMul -> NPU SiLU -> GPU post): max_err=0.00011 PASS
+[Test 4] NPU Softmax + Plain clCreateBuffer Fallback: row0_sum=0.99996 PASS
+[Test 5] Custom .onnx via clCreateProgramWithBinary (Add+Relu): y[0]=2.25, y[1]=0.00 PASS
+--------------------------------------------------------------------------
+  [Test 6] Heterogeneous GPU + PolyCL NPU Co-Execution Benchmark (FP16)
+--------------------------------------------------------------------------
+  Solo GPU (1024^3 Tiled GEMM)                :   32.97 GFLOPS (65.130 ms/op)
+  Solo NPU (Cache-Resident Linear 1024x512)   :   88.17 GFLOPS (12.178 ms/op, 含 OpenCL map/transpose)
+  Concurrent GPU + NPU Co-Execution           :   64.14 GFLOPS (1.95x vs Solo GPU)
+--------------------------------------------------------------------------
+[Test 7] NPU Fused RMSNorm (`ane_rmsnorm_f16`): max_err=0.00048 PASS
+[Test 8] NPU Quantized Linear (APU 780 HW): W8A16 max_err=0.00002, W4A16 max_err=0.00015 PASS
+[Test 9] NPU Fused W4A16 SwiGLU MLP (APU 780 6-Op Fused Graph): got=124.6875, ref=124.5866, rel_err=0.00081 PASS
+
+[ALL PASS] PolyCL GPU <-> NPU Zero-Copy Interop Suite succeeded (0 errors)!
+ALL POLYCL TESTS PASSED (failures=0)!   # 14/14 OpenCL 3.1.2 + Vulkan RayQuery + FP8
+
 | Platform / Runtime | Workload | CPU / OpenCL 1.2 Fallback Latency | OpenCL 3.0 / 3.1.2 + Command Buffer Latency | Speedup |
 | :--- | :--- | :---: | :---: | :---: |
 | **RTX 4070 Laptop (`PolyCL 3.1.2`)** | CSR SpMV (`16k`, avg\_nnz ≈ 28) | `1.726 ms` (OpenCL 1.2 Tier) | **`0.769 ms`** (Subgroup) | **2.24x** |
