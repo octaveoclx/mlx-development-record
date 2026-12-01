@@ -3,6 +3,38 @@
 This document summarizes the current state of the MLX OpenCL backend, highlighting key features, implemented primitives, and the overall progress. The backend aims to provide a complete, high‑performance OpenCL implementation of MLX’s core operations, with a focus on portability and distributed training.
 ---
 
+Dec. 2 2026
+
+IPhone
+	
+	Launched application with com.***CL bundle identifier.
+	Waiting for the application to terminate…
+	====================================================================
+	
+	  ***CL on iOS Real Hardware — Device & Silicon Probe
+	
+	====================================================================
+	
+	  Host OS          : Version 27.2.1 (Build 24B156)
+	
+	  CPU Logical Cores: 6  |  Physical RAM: 5.56 GiB
+	
+	  MTLDevice        : Apple A14 GPU
+	
+	  Metal Families   : Apple7=YES Apple8=NO Apple9=NO Metal3=YES Raytracing=YES
+	
+	  CL Platform      : ***CL (Native Metal Compute & Subgroup Matrix)
+	
+	  CL Version       : OpenCL 3.1.2 ***CL 1.2 (Direct Metal)
+	
+	  CL Devices Found : 2
+	
+	    [0] Apple A14 GPU | CUs=4 | MaxWG=1024 | Local=32 KiB | Global=4.00 GiB
+	
+	        Driver : ***CL 1.2 (Metal 3/4, OpenCL 3.1.2)
+	
+	        Exts   : cl_khr_extended_versioning cl_khr_il_program cl_khr_byte_addressable_store cl_khr_global_int32_base_atomics cl_khr_global_int32_extended_atomics cl_khr_local_int32_base_atomics cl_khr_local_int32_extended_atomics cl_khr_int64_base_atomics cl_khr_int64_extended_atomics cl_khr_fp16 cl_khr_fp64 cl_ext_float_atomics cl_intel_bfloat16_conversions cl_khr_integer_dot_product cl_khr_extended_bit_ops cl_khr_suggeste
+
 Dec. 1 2026
 
 	# [Apple M2 Max] 直接执行 clinfo -l / clinfo:
