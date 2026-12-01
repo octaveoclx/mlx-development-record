@@ -5,34 +5,47 @@ This document summarizes the current state of the MLX OpenCL backend, highlighti
 
 Dec. 1 2026
 
-[Test 1] Device #0 (GPU)         : Mali-G615 MC5 r1p3 (5 CUs)
-[Test 1] Device #1 (ACCELERATOR) : MediaTek APU (mtk-neuron_shim v7.2.4, Hardware NPU + ARM64 NEON Neural) (8 CUs)
-[Test 2] Zero-Copy AlignedPtr=0xb400007c74fa3000, GPU_VA=0x5fffe72000, HostPtr(GPU==NPU)=0xb400007c74fa3000 PASS
-[Test 3] Async Zero-Copy Pipeline (GPU pre -> NPU MatMul -> NPU SiLU -> GPU post): max_err=0.00011 PASS
-[Test 4] NPU Softmax + Plain clCreateBuffer Fallback: row0_sum=0.99996 PASS
-[Test 5] Custom .onnx via clCreateProgramWithBinary (Add+Relu): y[0]=2.25, y[1]=0.00 PASS
---------------------------------------------------------------------------
-  [Test 6] Heterogeneous GPU + PolyCL NPU Co-Execution Benchmark (FP16)
---------------------------------------------------------------------------
-  Solo GPU (1024^3 Tiled GEMM)                :   32.97 GFLOPS (65.130 ms/op)
-  Solo NPU (Cache-Resident Linear 1024x512)   :   88.17 GFLOPS (12.178 ms/op, 含 OpenCL map/transpose)
-  Concurrent GPU + NPU Co-Execution           :   64.14 GFLOPS (1.95x vs Solo GPU)
---------------------------------------------------------------------------
-[Test 7] NPU Fused RMSNorm (`ane_rmsnorm_f16`): max_err=0.00048 PASS
-[Test 8] NPU Quantized Linear (APU 780 HW): W8A16 max_err=0.00002, W4A16 max_err=0.00015 PASS
-[Test 9] NPU Fused W4A16 SwiGLU MLP (APU 780 6-Op Fused Graph): got=124.6875, ref=124.5866, rel_err=0.00081 PASS
+	# [Apple M2 Max] 直接执行 clinfo -l / clinfo:
+	Platform #0: ***CL (Native Metal Compute & Subgroup Matrix)
+	 +-- Device #0: Apple M2 Max                            [Device Type: GPU, 38 CUs]
+	 `-- Device #1: Apple Neural Engine (h14g, 16-Core)     [Device Type: Accelerator, 16 CUs]
+	  Built-in kernels: ane_matmul_f16;ane_bmm_f16;ane_add_f16;ane_mul_f16;ane_relu_f16;ane_gelu_f16;ane_silu_f16;ane_softmax_f16;ane_rmsnorm_f16
+	
+	# [天玑 8300 平板] 直接执行 clinfo -l / clinfo:
+	Platform #0: PolyCL (ARM Platform)
+	 +-- Device #0: Mali-G615 MC5 r1p3                      [Device Type: GPU, 5 CUs]
+	 `-- Device #1: MediaTek APU (mtk-neuron_shim v7.2.4, Hardware NPU + ARM64 NEON Neural) [Device Type: Accelerator, 8 CUs]
+	  Driver Version  : 3.1.2-nnapi-7.2.4
+	  Built-in kernels: ane_matmul_f16;ane_bmm_f16;ane_add_f16;ane_mul_f16;ane_relu_f16;ane_gelu_f16;ane_silu_f16;ane_softmax_f16;ane_rmsnorm_f16
 
-[ALL PASS] PolyCL GPU <-> NPU Zero-Copy Interop Suite succeeded (0 errors)!
-ALL POLYCL TESTS PASSED (failures=0)!   # 14/14 OpenCL 3.1.2 + Vulkan RayQuery + FP8
-
-| Platform / Runtime | Workload | CPU / OpenCL 1.2 Fallback Latency | OpenCL 3.0 / 3.1.2 + Command Buffer Latency | Speedup |
-| :--- | :--- | :---: | :---: | :---: |
-| **RTX 4070 Laptop (`PolyCL 3.1.2`)** | CSR SpMV (`16k`, avg\_nnz ≈ 28) | `1.726 ms` (OpenCL 1.2 Tier) | **`0.769 ms`** (Subgroup) | **2.24x** |
-| **RTX 4070 Laptop (`PolyCL 3.1.2`)** | AMGCL 3D Poisson Solve (`13.8k` DOFs) | `4.916 ms` (CPU `builtin`) | **`1.303–1.356 ms`** (`recorded=yes`) | **3.77x** |
-| **RTX 4070 Laptop (`PolyCL 3.1.2`)** | BSR-3x3 3D Elasticity AMG-PCG (`6k` DOFs) | `17.622 ms` (OpenCL 1.2 Tier) | **`9.080 ms`** (`cmdbuf=True`) | **1.94x** |
-| **Intel Iris Xe (`PolyCL 3.1.2`)** | AMGCL 3D Poisson Solve (`13.8k` DOFs) | `142.69 ms` (CPU) / `30.57 ms` (OpenCL 1.2) | **`20.304 ms`** (`recorded=yes`) | **7.03x** (vs. CPU) / **1.51x** (vs. 1.2) |
-| **Intel Iris Xe (`PolyCL 3.1.2`)** | AMGCL Single V-Cycle (`13.8k` DOFs) | `28.836 ms` (CPU) / `2.530 ms` (OpenCL 1.2) | **`1.808 ms`** (`recorded=yes`) | **15.95x** (vs. CPU) / **1.40x** (vs. 1.2) |
-| **Intel UHD (`OpenCL 3.0 NEO`)** | BSR-3x3 3D Elasticity AMG-PCG (`6k` DOFs) | `33.547 ms` (OpenCL 1.2 Tier) | **`14.644 ms`** (OpenCL 3.0 Tier) | **2.29x** |
+	[Test 1] Device #0 (GPU)         : Mali-G615 MC5 r1p3 (5 CUs)
+	[Test 1] Device #1 (ACCELERATOR) : MediaTek APU (mtk-neuron_shim v7.2.4, Hardware NPU + ARM64 NEON Neural) (8 CUs)
+	[Test 2] Zero-Copy AlignedPtr=0xb400007c74fa3000, GPU_VA=0x5fffe72000, HostPtr(GPU==NPU)=0xb400007c74fa3000 PASS
+	[Test 3] Async Zero-Copy Pipeline (GPU pre -> NPU MatMul -> NPU SiLU -> GPU post): max_err=0.00011 PASS
+	[Test 4] NPU Softmax + Plain clCreateBuffer Fallback: row0_sum=0.99996 PASS
+	[Test 5] Custom .onnx via clCreateProgramWithBinary (Add+Relu): y[0]=2.25, y[1]=0.00 PASS
+	--------------------------------------------------------------------------
+	  [Test 6] Heterogeneous GPU + PolyCL NPU Co-Execution Benchmark (FP16)
+	--------------------------------------------------------------------------
+	  Solo GPU (1024^3 Tiled GEMM)                :   32.97 GFLOPS (65.130 ms/op)
+	  Solo NPU (Cache-Resident Linear 1024x512)   :   88.17 GFLOPS (12.178 ms/op, 含 OpenCL map/transpose)
+	  Concurrent GPU + NPU Co-Execution           :   64.14 GFLOPS (1.95x vs Solo GPU)
+	--------------------------------------------------------------------------
+	[Test 7] NPU Fused RMSNorm (`ane_rmsnorm_f16`): max_err=0.00048 PASS
+	[Test 8] NPU Quantized Linear (APU 780 HW): W8A16 max_err=0.00002, W4A16 max_err=0.00015 PASS
+	[Test 9] NPU Fused W4A16 SwiGLU MLP (APU 780 6-Op Fused Graph): got=124.6875, ref=124.5866, rel_err=0.00081 PASS
+	
+	[ALL PASS] PolyCL GPU <-> NPU Zero-Copy Interop Suite succeeded (0 errors)!
+	ALL POLYCL TESTS PASSED (failures=0)!   # 14/14 OpenCL 3.1.2 + Vulkan RayQuery + FP8
+	
+	| Platform / Runtime | Workload | CPU / OpenCL 1.2 Fallback Latency | OpenCL 3.0 / 3.1.2 + Command Buffer Latency | Speedup |
+	| :--- | :--- | :---: | :---: | :---: |
+	| **RTX 4070 Laptop (`PolyCL 3.1.2`)** | CSR SpMV (`16k`, avg\_nnz ≈ 28) | `1.726 ms` (OpenCL 1.2 Tier) | **`0.769 ms`** (Subgroup) | **2.24x** |
+	| **RTX 4070 Laptop (`PolyCL 3.1.2`)** | AMGCL 3D Poisson Solve (`13.8k` DOFs) | `4.916 ms` (CPU `builtin`) | **`1.303–1.356 ms`** (`recorded=yes`) | **3.77x** |
+	| **RTX 4070 Laptop (`PolyCL 3.1.2`)** | BSR-3x3 3D Elasticity AMG-PCG (`6k` DOFs) | `17.622 ms` (OpenCL 1.2 Tier) | **`9.080 ms`** (`cmdbuf=True`) | **1.94x** |
+	| **Intel Iris Xe (`PolyCL 3.1.2`)** | AMGCL 3D Poisson Solve (`13.8k` DOFs) | `142.69 ms` (CPU) / `30.57 ms` (OpenCL 1.2) | **`20.304 ms`** (`recorded=yes`) | **7.03x** (vs. CPU) / **1.51x** (vs. 1.2) |
+	| **Intel Iris Xe (`PolyCL 3.1.2`)** | AMGCL Single V-Cycle (`13.8k` DOFs) | `28.836 ms` (CPU) / `2.530 ms` (OpenCL 1.2) | **`1.808 ms`** (`recorded=yes`) | **15.95x** (vs. CPU) / **1.40x** (vs. 1.2) |
+	| **Intel UHD (`OpenCL 3.0 NEO`)** | BSR-3x3 3D Elasticity AMG-PCG (`6k` DOFs) | `33.547 ms` (OpenCL 1.2 Tier) | **`14.644 ms`** (OpenCL 3.0 Tier) | **2.29x** |
 
 King's Landing
 
