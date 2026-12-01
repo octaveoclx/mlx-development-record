@@ -5,6 +5,15 @@ This document summarizes the current state of the MLX OpenCL backend, highlighti
 
 Dec. 1 2026
 
+| Platform / Runtime | Workload | CPU / OpenCL 1.2 Fallback Latency | OpenCL 3.0 / 3.1.2 + Command Buffer Latency | Speedup |
+| :--- | :--- | :---: | :---: | :---: |
+| **RTX 4070 Laptop (`PolyCL 3.1.2`)** | CSR SpMV (`16k`, avg\_nnz ≈ 28) | `1.726 ms` (OpenCL 1.2 Tier) | **`0.769 ms`** (Subgroup) | **2.24x** |
+| **RTX 4070 Laptop (`PolyCL 3.1.2`)** | AMGCL 3D Poisson Solve (`13.8k` DOFs) | `4.916 ms` (CPU `builtin`) | **`1.303–1.356 ms`** (`recorded=yes`) | **3.77x** |
+| **RTX 4070 Laptop (`PolyCL 3.1.2`)** | BSR-3x3 3D Elasticity AMG-PCG (`6k` DOFs) | `17.622 ms` (OpenCL 1.2 Tier) | **`9.080 ms`** (`cmdbuf=True`) | **1.94x** |
+| **Intel Iris Xe (`PolyCL 3.1.2`)** | AMGCL 3D Poisson Solve (`13.8k` DOFs) | `142.69 ms` (CPU) / `30.57 ms` (OpenCL 1.2) | **`20.304 ms`** (`recorded=yes`) | **7.03x** (vs. CPU) / **1.51x** (vs. 1.2) |
+| **Intel Iris Xe (`PolyCL 3.1.2`)** | AMGCL Single V-Cycle (`13.8k` DOFs) | `28.836 ms` (CPU) / `2.530 ms` (OpenCL 1.2) | **`1.808 ms`** (`recorded=yes`) | **15.95x** (vs. CPU) / **1.40x** (vs. 1.2) |
+| **Intel UHD (`OpenCL 3.0 NEO`)** | BSR-3x3 3D Elasticity AMG-PCG (`6k` DOFs) | `33.547 ms` (OpenCL 1.2 Tier) | **`14.644 ms`** (OpenCL 3.0 Tier) | **2.29x** |
+
 King's Landing
 
 	(base) a1@a1 ~ % clinfo
