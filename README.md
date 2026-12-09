@@ -3,6 +3,21 @@
 This document summarizes the current state of the MLX OpenCL backend, highlighting key features, implemented primitives, and the overall progress. The backend aims to provide a complete, high‑performance OpenCL implementation of MLX’s core operations, with a focus on portability and distributed training.
 ---
 
+Dec. 9 2026
+
+	### ARM64 Mobile Deployment Comparison (`mlx-xcl` vs. `torch-xcl`)
+	
+	Measured on Android 14 ARM64 (`Mali-G615 MC5 r1p3`, OpenCL 3.1.2 via PolyCL):
+	
+	| Metric (ARM64 Android) | `mlx-xcl` | `torch-xcl` | Comparison |
+	|---|---:|---:|---|
+	| **First-Party C++/OpenCL Codebase** | Full framework: 824 files / **308K LOC** *(OpenCL backend: 145K LOC)* | Backend extension only: 51 files / **43.5K LOC** | `torch-xcl` extension is **7× smaller** in source |
+	| **Own Compiled Binaries (`.so`)** | `libmlx.so` **34 MB** *(~26 MB stripped)* + `core.so` 1.8 MB + `libclmagma.so` 3.8 MB + `libclccl.so` 624 KB + `clcutlass/kernels` 1.2 MB | `torch_xcl/_C.so` **8.0 MB** + `clcutlass/kernels` 1.2 MB *(optional: `libclmagma.so` 3.8 MB, `libclccl.so` 624 KB)* | Extension binary alone is smaller for `torch-xcl` |
+	| **Total Deployable Runtime Footprint** | **~41 MB** *(~33 MB stripped; ~25 MB pure C++ without Python/AnyMagma/clccl; trimmable to **10–15 MB**)* | **~340 MB** *(requires upstream `torch/` **330 MB**, incl. `libtorch_cpu.so` **119 MB** + `libtorch_python.so` **22 MB**; pure C++ LibTorch still **120+ MB**)* | **`mlx-xcl` is 8–10× smaller** |
+	| **Cold Start (`import` + First Op)** | **`555.7 ms`** | `3,986.5 ms` | **`mlx-xcl` is 7.2× faster** |
+	| **Idle Peak Memory (RSS)** | **`224.3 MB`** *(even lower in pure C++ without Python)* | `583.1 MB` *(before loading any model weights)* | **`mlx-xcl` uses 2.6× less RAM** |
+	| **Native C++ Embedding & Cross-Compilation** | **Excellent** — self-contained C++ API, zero heavy runtime dependencies; drops straight into Android NDK / embedded Linux firmware | **Heavier** — tightly coupled to upstream PyTorch/LibTorch ABI; complex cross-compilation and exposed to upstream mobile runtime quirks | **`mlx-xcl` strongly preferred for embedded/mobile apps** |
+
 Dec. 2 2026
 
 IPhone
