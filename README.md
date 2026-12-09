@@ -1,6 +1,6 @@
 # MLX OpenCL Backend – Progress & Features
 
-This document summarizes the current state of the MLX and PyTorch OpenCL backend, highlighting key features, implemented primitives, and the overall progress. The backend aims to provide a complete, high‑performance OpenCL implementation of MLX’s core operations as well as PyTorch full compatibility in OpenCL, with a focus on portability, distributed training and top hardware performance.
+This document summarizes the current state of the MLX and PyTorch OpenCL backend, highlighting key features, implemented primitives, and the overall progress. The backend aims to provide a complete, high‑performance OpenCL implementation of MLX’s core operations as well as PyTorch full compatibility, with a focus on portability, distributed training and top hardware performance.
 ---
 
 Dec. 9 2026
