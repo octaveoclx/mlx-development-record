@@ -2,6 +2,20 @@
 
 This document summarizes the current state of the MLX and PyTorch OpenCL backend, highlighting key features, implemented primitives, and the overall progress. The backend aims to provide a complete, high‑performance OpenCL implementation of MLX’s core operations as well as PyTorch full compatibility, with a focus on portability, distributed training and top hardware performance.
 ---
+Dec. 13 2026
+
+### Geekbench 7.1.0 GPU Benchmark — AMD Instinct MI50 (`gfx906`, 60 CUs, 16 GB HBM2)
+
+> **11/11 Sub-Tests Passed Across All Backends.** Running standard OpenCL C kernels translated to Vulkan BDA, **`PrismCL (Universal Vulkan BDA)`** surpasses both AMD's official `ROCm OpenCL` driver (`+2.94%`) and `PolyCL` (`+3.53%`), reaching **96.2%** of native Vulkan (`RADV VEGA20`) performance on AMD Instinct MI50 (Ubuntu 26.04 LTS, Linux 7.0.0, Ryzen 7 5700G).
+
+| Rank | Backend / API | Geekbench 7 GPU Score | vs. Official ROCm OpenCL | vs. Native Vulkan | Verified Result |
+|---:|---|---:|---:|---:|---|
+| 1 | **Native Vulkan (`RADV VEGA20`)** | **`104,749`** | `1.070x` (+7.03%) | `1.000x` | https://browser.geekbench.com/v7/gpu/495412 |
+| **2** | **`PrismCL` (Universal Vulkan BDA, OpenCL 3.1.2)** | **`100,746`** | **`1.029x` (+2.94%)** | **`0.962x`** | https://browser.geekbench.com/v7/gpu/497060 |
+| 3 | **Official AMD ROCm OpenCL (`amdocl64`)** | **`97,867`** | `1.000x` (baseline) | `0.934x` | https://browser.geekbench.com/v7/gpu/495385 |
+| 4 | **`PolyCL` (OpenCL 3.1.2)** | **`97,308`** | `0.994x` (-0.57%) | `0.929x` | https://browser.geekbench.com/v7/gpu/495393 |
+| 5 | **`PrismCL` (AMD HIP/ROCm Native, OpenCL 3.1.2)** *(pre-dispatch-opt)* | **`92,687`** | `0.947x` (-5.29%) | `0.885x` | https://browser.geekbench.com/v7/gpu/495631 |
+
 
 Dec. 9 2026
 
