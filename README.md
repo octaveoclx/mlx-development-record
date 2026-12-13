@@ -4,6 +4,19 @@ This document summarizes the current state of the MLX and PyTorch OpenCL backend
 ---
 Dec. 13 2026
 
+Runtime tests passed 88 repos.
+
+Wave 1 (9)：gpu-rodinia、OpenCL-Benchmark、mixbench、LuxMark (+ luxmark_bin)、aes-gcm、fahbench (+ fahbench_bin)、Hetero-Mark、gpu-cpu_stuff、wfvopencl-benchmarks
+
+Wave 2 (12)：andreypudov_opencl-benchmarks、PSycloneBench、aes-openssl-opencl、opencl-stream、gpu-benchmark、openclopenbenchmark、clmempatterns、BFS_OpenCL、neon-benchmarks、kaijinthink_OpenCL-Benchmarks、clBool、swaptions
+
+Wave 3 (18)：wincle_ocl、OpenDwarfs2025、clperf、langthom_pp、Mila、abhinav_gpgpu、cl_rul、MLauper_GPGPU、ompeak、Fast_Spatial_Convolution、octave_OpenCLBench、ChimbaBenchCL、ultrasound_hpc、Conways_GoL、nbody_hpc、hashcat_bench、minipeak、clflops
+
+Wave 4 (20)：MicrobenchmarkCL、generic_opencl_sdk、GPUMemBench、BitonicSortOpenCL、MicroGPUBench、OCL_MultiDev_BW_Py、alarmclock_OCLBench、sheralskumar_gpubench、opencl_d2d_copy、gpu_perf_lab、Masa165_OCL、opencl_sobel_video、octave_parcomp_lab、C_HW_Perf_Analyzer、davesohamm_GPUBench、opti_perf、VS2019_SpMVM、cakesort、ziizouz_MPP_OCL、gavngao_hpc
+
+Wave 5 (29)：parallel_pattern_search、OCL_MultiDev_BW_Analyzer、image_segmentation、OCL_Image_Processing、gpu_video_pipeline、HPC_Vision、prabhu_ParComp、ct_recon_gpu、Parallel_Hash_Join、cpu_gpu_parbench、ApexCore、Ising_2D_Sim、MatMul_Profiler、HamiltonianCL、pc_bench_app、genesis_2_5、texdiv、rjsingh_Benchmarks、So_cean_Mandelbrot、cppa_cl_benchmarks、opencl_mm、AutoCorrelationBench、Kristian_OCL_bench、cakemark（NPB3.3-OCL）、clbench、amd_gpu_bench、HeteroBench、gpu_pres_samples、sha256_bench
+
+
 ### Geekbench 7.1.0 GPU Benchmark — AMD Instinct MI50 (`gfx906`, 60 CUs, 16 GB HBM2)
 
 > **11/11 Sub-Tests Passed Across All Backends.** Running standard OpenCL C kernels translated to Vulkan BDA, **`PrismCL (Universal Vulkan BDA)`** surpasses both AMD's official `ROCm OpenCL` driver (`+2.94%`) and `PolyCL` (`+3.53%`), reaching **96.2%** of native Vulkan (`RADV VEGA20`) performance on AMD Instinct MI50 (Ubuntu 26.04 LTS, Linux 7.0.0, Ryzen 7 5700G).
