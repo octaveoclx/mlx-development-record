@@ -2,6 +2,110 @@
 
 This document summarizes the current state of the MLX and PyTorch OpenCL backend, highlighting key features, implemented primitives, and the overall progress. The backend aims to provide a complete, high‑performance OpenCL implementation of MLX’s core operations as well as PyTorch full compatibility, with a focus on portability, distributed training and top hardware performance.
 ---
+
+Here is a polished, GitHub-ready English translation in clean Markdown format:
+
+---
+
+## I. Overall Positioning & Capabilities
+
+- **Specification Compliance**: Implements **OpenCL 3.0 / 3.1.2 `FULL_PROFILE` + SPIR-V 1.0–1.6**, and goes significantly beyond traditional vendor OpenCL 1.2/3.0 drivers in AI tensor cores, low-bit quantization (`FP8`/`FP4`/`BF16`), Command Buffers, USM, GPU indirect dispatch, hardware ray tracing, and heterogeneous NPU/ANE execution (for example, official NVIDIA and macOS OpenCL drivers remain stuck at OpenCL 1.2—without SPIR-V, Sub-groups, USM, or Tensor Cores).
+- **Verified Real-World Ecosystem Coverage**: Runs unmodified **Intel oneAPI DPC++ SYCL (`spir64`)**, **OpenVINO (`intel_gpu` plugin)**, **oneDNN**, **CLBlast**, **VkFFT**, **clcutlass**, **AnyMAGMA**, **AnySparse**, **AnyArray**, **MLX-XCL**, **Torch-XCL**, and **Triton-XCL** across all four major vendors (**NVIDIA / AMD / Intel / Apple**).
+- **Tiered Compilation & Native Execution**: PrismCL maps directly to native **CUDA / HIP / Level Zero / Vulkan BDA** instruction streams. On Vulkan BDA, standard SPIR-V takes the **Tier-1 direct binary lowering** path (**13×–88×** faster cold compilation than GLSL; `256³` SYCL GEMM on AMD RADV reaches **0.073 ms**), while complex OpenCL C falls back cleanly to **Tier-2 GLSL** lowering.
+
+---
+
+## II. Core OpenCL Feature Support Matrix (`1.2 → 2.0 → 3.0 → 3.1.2`)
+
+| Spec Generation | Core Features / Feature Macros | Support Status (PrismCL / PolyCL / MoltenCL) | Priority | Typical Use Cases |
+| :--- | :--- | :--- | :---: | :--- |
+| **OpenCL 1.2 Core** | Full OpenCL C 1.2, 1D/2D/3D NDRange, Buffer/SubBuffer/Rect copies, Events/Callbacks/Out-of-Order queues, multi-device contexts, program binary caching & compile/link | **Full support** (including `clCreateProgramWithBinary` round-trip and cross-queue event synchronization) | ★★★★★ | General-purpose GPU scientific computing, classic OpenCL software (CLBlast, Hashcat, FFmpeg, cryptography, physics simulation) |
+| **OpenCL 1.2 Images** | `__opencl_c_images`, `__opencl_c_read_write_images`, `__opencl_c_3d_image_writes`, 1D/2D/3D/Array images & samplers (incl. BGRA/sRGBA/FP16) | **Full support** (hardware GPU texture/surface paths; NPU devices report unsupported per spec) | ★★★★☆ | Image processing, medical CT/MRI reconstruction, computer vision (OpenCV / SIFT / optical flow), video filtering |
+| **OpenCL 2.0/3.0 Memory & Atomics** | SVM (Coarse/Fine-Grain Buffer + Atomics), `__opencl_c_generic_address_space`, `__opencl_c_atomic_order_acq_rel` / `seq_cst`, `__opencl_c_atomic_scope_device` / `all_devices` | **Full support** (MoltenCL leverages Apple unified memory for zero-copy SVM/USM) | ★★★★★ | Modern C++/SYCL pointer-based data structures, lock-free queues/histograms, sparse matrix construction, distributed one-sided RMA (`clCCL` / `Iris-XCL`) |
+| **OpenCL 2.0/3.0 Parallel Primitives** | Non-Uniform Work-Groups (non-divisible global sizes), `__opencl_c_work_group_collective_functions` (work-group reduce/scan/broadcast), program-scope global variables | **Full support** | ★★★★★ | Deep learning operators (LayerNorm / Softmax / TopK), parallel sorting & prefix sums, padding-free kernel dispatch |
+| **OpenCL 2.0/3.0 Device-Side Enqueue** | `__opencl_c_device_enqueue` (Device-Side Enqueue, inline blocks, recursive child kernels, device queues) | Supported in **PrismCL / MoltenCL** (disableable via env var; unsupported devices report unsupported per spec) | ★★☆☆☆ | Recursive divide-and-conquer (GPU Quicksort), adaptive mesh/octree refinement (largely superseded in industry by Indirect Dispatch + Persistent Kernels) |
+| **OpenCL 2.1/3.1 SPIR-V** | Mandatory SPIR-V 1.0–1.6 ingestion (`clCreateProgramWithIL`, `clSetProgramSpecializationConstant`, structured CFG) | **Full support** (native ingestion on PrismCL Level Zero, Tier-1 direct binary lowering on Vulkan BDA, structured translation on CUDA/HIP/MoltenCL) | ★★★★★ | SYCL / oneAPI DPC++, Rust-GPU, Triton/MLIR backends, unified cross-language binary distribution |
+| **OpenCL 3.1.2 Extended Capabilities** | 64-bit grids exceeding 4B threads (`> 2^32` work-items), OpenCL C 3.0 feature queries, OpenCL MPS multi-process sharing daemon (`prismcl_mpsd`) | Native support in **PrismCL** | ★★★★☆ | Large-scale multi-process inference serving, ultra-large-scale scientific mesh simulations |
+| **Explicitly Unimplemented Features** | Pipes (`CL_DEVICE_PIPE_SUPPORT = FALSE`), Sub-Device hardware partitioning (`PARTITION = 0`), Sub-group Independent Forward Progress (`IFP = FALSE`) | Explicitly reported as unsupported per spec | ★★☆☆☆ | Only relied upon by a handful of FPGA streaming pipelines or CPU core-pinning workloads |
+
+---
+
+## III. Detailed Breakdown of Supported OpenCL Extensions
+
+### A. Platform Discovery, SPIR-V Ecosystem & Compilation Tuning
+
+| Extension | Description | Priority | Typical Use Cases | Driver Coverage |
+| :--- | :--- | :---: | :--- | :--- |
+| `cl_khr_icd` | Khronos ICD loader protocol enabling multi-vendor OpenCL drivers to coexist on the same system | ★★★★★ | All Linux/Windows OpenCL runtime distributions | PrismCL / PolyCL / MoltenCL |
+| `cl_khr_extended_versioning` | Standardized semantic version queries via `cl_name_version` (platforms, devices, extensions, OpenCL C features) | ★★★★☆ | Capability probing in modern OpenCL 3.0+ frameworks (SYCL, OpenVINO, `clinfo`) | All |
+| `cl_khr_il_program` | Creates programs directly from SPIR-V intermediate representation binaries (core in OpenCL 2.1+) | ★★★★★ | Intel oneAPI SYCL, MLIR, Clang/LLVM ahead-of-time compiled kernels | All |
+| `cl_khr_spirv_queries` | Mandatory in OpenCL 3.1; queries supported SPIR-V extended instruction sets, SPIR-V extensions, and capabilities | ★★★★★ | SYCL / DPC++, runtime SPIR-V feature negotiation (e.g., FP16/BF16/AtomicF32/Subgroups) | All |
+| `cl_khr_expect_assume` | Passes branch probability and value-range assumptions to the compiler (`__builtin_expect` / `assume`) | ★★★☆☆ | LLVM-optimized SPIR-V from SYCL (DPC++ frequently emits `AssumeTrueKHR`) | PrismCL |
+| `cl_khr_suggested_local_work_size` | Queries the driver for an optimal local work-group size based on kernel register/SLM occupancy | ★★★★☆ | General auto-tuning frameworks, default SYCL `nd_range` scheduling | All |
+| `cl_khr_device_uuid` / `cl_khr_pci_bus_info` | Exposes the GPU's 16-byte hardware UUID and PCIe topology (`Domain`/`Bus`/`Device`) | ★★★★☆ | Topology-aware multi-GPU communication (`clCCL`), cross-API physical device matching with Vulkan/CUDA | PrismCL (both) / PolyCL & MoltenCL (UUID) |
+
+---
+
+### B. Memory Model, Low-Latency Graph Execution & GPU Autonomous Dispatch
+
+| Extension | Description | Priority | Typical Use Cases | Driver Coverage |
+| :--- | :--- | :---: | :--- | :--- |
+| `cl_intel_unified_shared_memory` (USM) | Unified Host / Device / Shared pointer allocations (`clDeviceMemAllocINTEL`, etc.) with pointer arithmetic and pointers inside structs | ★★★★★ | SYCL USM, OpenVINO, PyTorch/MLX tensor memory pools, `clCCL` symmetric-heap RMA (one of the most critical modern OpenCL extensions) | All (unified implementation across NVIDIA/AMD/Intel/Apple) |
+| `cl_khr_command_buffer` + `cl_khr_command_buffer_mutable_dispatch` | Records and replays full GPU command graphs (mapped to hardware CUDA Graphs / HIP Graphs / Vulkan Secondary CmdBufs / Metal ICBs), supporting in-place argument/grid updates without re-recording | ★★★★★ | Token-by-token LLM decoding (eliminating CPU launch overhead for small kernels), iterative PDE/linear solvers, static deep learning graphs | All |
+| `cl_khr_byte_addressable_store` | Enables direct byte/half-word (`char` / `short`, 8/16-bit) writes from kernels | ★★★★★ | Quantized weight packing, LZ4/Bitshuffle decompression, string/cryptographic workloads, essential for virtually all modern kernels | All |
+| `cl_mcl_gpu_address` / `cl_polycl_gpu_address` | Queries the 64-bit device virtual address (GPU VA / BDA) of a `cl_mem` object | ★★★★☆ | Bindless pointer arrays, custom fused Triton/MLX kernels, GPU-side linked lists & BVH trees | All |
+| `cl_mcl_indirect_dispatch` / `cl_polycl_indirect_dispatch` | Allows GPU kernels to write dispatch dimensions and trigger `clEnqueueNDRangeKernelIndirect` with zero CPU synchronization | ★★★★☆ | Dynamic MoE routing, sparse non-zero stream compaction (`find`/SpGEMM), ray-tracing secondary bounces, particle simulations | All |
+| `cl_prism_peer_to_peer` | Cross-GPU P2P capability probing, enablement, and direct device-to-device copies (NVLink / PCIe P2P / XGMI) | ★★★★☆ | Multi-GPU distributed training/inference, tensor-parallel collectives (`clCCL`) | PrismCL |
+
+---
+
+### C. Sub-groups (Warp / Wavefront), Atomics & Bit Operations
+
+| Extension | Description | Priority | Typical Use Cases | Driver Coverage |
+| :--- | :--- | :---: | :--- | :--- |
+| `cl_khr_subgroups` + `cl_khr_subgroup_extended_types` | Hardware Warp/Wavefront/SIMDgroup collectives (reduce, scan, broadcast) with 8/16/64-bit and vector type support | ★★★★★ | FlashAttention, GEMM, Softmax, LayerNorm, prefix sums, sparse SpMV — cornerstone of modern high-performance GPU kernels | All |
+| `cl_khr_subgroup_shuffle` / `shuffle_relative` / `rotate` | Direct register-to-register data exchange between lanes within a sub-group (bypassing SLM) | ★★★★★ | Register-level butterfly reductions, sliding-window convolutions, matrix transposes, bitonic sort | All |
+| `cl_khr_subgroup_ballot` / `non_uniform_vote` / `non_uniform_arithmetic` / `clustered_reduce` | Sub-group voting (`any`/`all`), ballot bitmasks, divergence-safe non-uniform reductions, and clustered reductions (e.g., 4/8/16-lane clusters) | ★★★★★ | Sparse CSR-Vector SpMV, stream compaction, graph algorithms (BFS/PageRank), ray-tracing ray sorting | All |
+| `cl_khr_extended_bit_ops` | Hardware bitfield extract/insert (`bitfield_extract`/`insert`) and bit reversal (`bit_reverse`) | ★★★☆☆ | FFT bit-reversal, Bitshuffle-LZ4 decompression, hashing/compression codecs, quantized unpacking (`INT4`/`FP4`) | All |
+| `cl_khr_global/local_int32_base/extended_atomics` + `cl_khr_int64_base/extended_atomics` | 32-bit and 64-bit integer atomic add/sub, CAS, bitwise, and min/max operations in global & local memory | ★★★★★ | Histograms, sparse matrix assembly, graph traversal, parallel work queues, lock-free hash tables | All |
+| `cl_ext_float_atomics` | FP32 / FP64 floating-point atomic add and min/max (`atomic_fetch_add` / `min` / `max`) in global & local memory | ★★★★★ | Deep learning backward gradient accumulation, `scatter_add`, SYCL `atomic_ref<float>`, FEM assembly, particle-in-cell (SPH/PIC) interpolation | All *(Note: Intel Gen12 Vulkan ANV lacks hardware `VK_EXT_shader_atomic_float`; supported via Level Zero)* |
+
+---
+
+### D. Floating-Point Precision, Low-Bit Quantization & Matrix / Tensor Cores
+
+| Extension | Description | Priority | Typical Use Cases | Driver Coverage |
+| :--- | :--- | :---: | :--- | :--- |
+| `cl_khr_fp16` | IEEE-754 half-precision (`half`) storage and arithmetic | ★★★★★ | Deep learning training/inference, HDR imaging, mixed-precision iterative scientific solvers | All |
+| `cl_khr_fp64` | IEEE-754 double-precision (`double`) arithmetic | ★★★★★ | Scientific computing & engineering simulation (AnyMAGMA, FEM/CFD, molecular dynamics, quantitative finance, Octave/MATLAB `double`) | All *(GPUs without native FP64 such as Intel Xe / Apple GPU automatically provide software/emulated DF64 support)* |
+| `cl_intel_bfloat16_conversions` / `cl_apple_bfloat16` | Brain Float 16 (`bfloat16`) conversions and primitives | ★★★★★ | LLM training & inference (standard weight/activation format for Llama, Qwen, DeepSeek) | All |
+| `cl_khr_integer_dot_product` | Hardware 4×8-bit integer dot-product instructions (`DP4A` / `sdot` / `udot`) | ★★★★★ | INT8/INT4 quantized inference (OpenVINO, `llama.cpp`, ONNX Runtime), computer vision descriptor matching | All |
+| `cl_polycl_fp8` / `cl_polycl_fp4` | OCP FP8 (`E4M3` / `E5M2`) and FP4 (`MXFP4` / `E2M1`) low-bit floating-point types and conversions | ★★★★☆ | Next-generation low-bit LLM inference & quantized GEMM (DeepSeek-V3 FP8, Blackwell FP4) | All |
+| `cl_polycl_coop_matrix` (incl. `_i8` / `_i4` / `_fp8` / `_fp4`) & `cl_apple_simdgroup_matrix*` | Unified cross-vendor cooperative matrix / tensor core abstraction (lowered to NVIDIA Tensor Core WMMA/MMA, AMD WMMA/MFMA, Vulkan `VK_KHR_cooperative_matrix`, Intel XMX, and Apple `simdgroup_matrix`) | ★★★★★ | High-performance GEMM (`clcutlass`), FlashAttention, Conv2D/Transformer inference acceleration (the primary determinant of peak AI throughput) | All *(automatically exposes FP16/BF16/INT8/INT4/FP8/FP4 per hardware; older GPUs without matrix cores fall back cleanly to emulation tagged `_emulated`)* |
+
+---
+
+### E. Intel Ecosystem Dialect Compatibility Extensions (Enabling OpenVINO / oneDNN / SYCL)
+
+| Extension | Description | Priority | Typical Use Cases | Driver Coverage |
+| :--- | :--- | :---: | :--- | :--- |
+| `cl_intel_subgroups` + `_short` / `_char` / `_long` | Intel sub-group shuffles and cross-lane block I/O (`intel_sub_group_block_read`/`write*`) | ★★★★★ | OpenVINO `intel_gpu` plugin, oneDNN, and a wide body of Intel open-source OpenCL kernels | All *(full semantically equivalent software emulation on non-Intel GPUs)* |
+| `cl_intel_required_subgroup_size` | Allows kernels to specify a required sub-group width via attribute (e.g., `intel_reqd_sub_group_size(16)`) | ★★★★☆ | OpenVINO, Intel SYCL-tuned kernels, reductions/GEMMs hardcoded to specific warp/wavefront widths | All |
+| `cl_intel_subgroup_local_block_io` / `cl_intel_subgroup_2d_block_io` | Local memory and 2D matrix block-level cooperative load/store primitives | ★★★★☆ | OpenVINO convolutions/GEMM, Xe2/XMX-style tiled matrix loads | All *(2D block I/O enabled on CUDA/HIP/PolyCL/MoltenCL)* |
+| `cl_intel_subgroup_matrix_multiply_accumulate` | Intel DPAS / XMX sub-group matrix multiply-accumulate primitives (cross-vendor mapped to Tensor Core / WMMA / `simdgroup_matrix`) | ★★★★☆ | Running OpenVINO `intel_gpu` unmodified directly on NVIDIA / AMD / Apple GPUs | PrismCL (CUDA/HIP/Intel XMX), PolyCL, MoltenCL |
+| `cl_intel_device_attribute_query` | Queries Intel GPU device ID, IP version, and Slice/Subslice/EU topology (`CL_DEVICE_ID_INTEL`, etc.) | ★★★☆☆ | Intel SYCL (`ext_intel_device_id`) and OpenVINO hardware generation detection | PrismCL (native on Intel Level Zero + Intel Vulkan BDA; virtualized Xe2 topology on CUDA/HIP with `PRISMCL_OPENVINO_XMX=1`) |
+
+---
+
+### F. Image Extensions, Hardware Ray Tracing & Heterogeneous NPU/ANE
+
+| Extension | Description | Priority | Typical Use Cases | Driver Coverage |
+| :--- | :--- | :---: | :--- | :--- |
+| `cl_khr_image2d_from_buffer` | Creates zero-copy 2D Image views directly over standard 1D `cl_mem` buffers | ★★★★☆ | Texture-cache reuse for deep learning feature maps, zero-copy video frame filtering, OpenCV | All |
+| `cl_khr_3d_image_writes` | Allows kernels to write directly to 3D volumetric textures (`write_imagef`) | ★★★☆☆ | 3D medical volume rendering, 3D CT reconstruction, fluid/volumetric fog simulation | All |
+| `cl_mlx_ray_query` / `cl_mcl_ray_query` / `cl_polycl_ray_query` | Builds/updates BLAS/TLAS acceleration structures and executes hardware inline ray queries (`Closest` / `Occluded` / `All-Hits`) directly inside OpenCL kernels | ★★★☆☆ | Real-time ray tracing, physics collision detection, acoustic/EM ray tracing, NeRF/3DGS volume rendering | PrismCL / PolyCL (Vulkan RT pipeline) / MoltenCL (Metal Raytracing) |
+| `cl_mlx_npu_accelerator` / `cl_polycl_npu_accelerator` / `cl_mcl_ane_accelerator` | Exposes Intel NPU / Apple ANE as a same-context heterogeneous `CL_DEVICE_TYPE_ACCELERATOR`, with zero-copy GPU↔NPU pipelining and built-in W4A16/SwiGLU linear kernels | ★★★☆☆ | Hybrid on-device LLM inference (offloading Prefill/Linear layers to NPU/ANE while keeping Attention on GPU) | PrismCL / PolyCL / MoltenCL |
+
 Dec. 13 2026
 
 Runtime tests passed 88 repos.
