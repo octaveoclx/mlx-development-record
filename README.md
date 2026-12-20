@@ -3,7 +3,21 @@
 This document summarizes the current state of the MLX and PyTorch OpenCL backend, highlighting key features, implemented primitives, and the overall progress. The backend aims to provide a complete, high‑performance OpenCL implementation of MLX’s core operations as well as PyTorch full compatibility, with a focus on portability, distributed training and top hardware performance.
 ---
 
-Here is a polished, GitHub-ready English translation in clean Markdown format:
+
+21/12/2026
+
+Bring OpenCL back to Blender Cycles 5.x and perform better than original.
+	
+	# 1. 启用零拷贝显存直连 Vulkan 硬件光追 + 零依赖 FP16 神经降噪
+	export LD_LIBRARY_PATH=/home/jc/prismcl/build:/home/jc/cycles_deps/lib:$LD_LIBRARY_PATH
+	export CYCLES_PRISMCL_RT_MODE=vk_hwrt          # 可选: vk_hwrt | cwbvh8 | bvh2
+	export CYCLES_PRISMCL_GSPLAT_CRISP=1           # 可选: 启用 NuRec 无光晕 3DGS 锐利模式
+	
+	/home/jc/blender-prismcl-build/bin/cycles \
+	  --background --device OPENCL --denoise prismcl_neural \
+	  --samples 32 --width 1280 --height 720 \
+	  --output render.png scene.xml
+  
 
 ---
 
