@@ -7,7 +7,12 @@ This document summarizes the current state of the MLX and PyTorch OpenCL backend
 21/12/2026
 
 Bring OpenCL back to Blender Cycles 5.x and perform better than original.
-	
+
+Don't blame the team for dropping out OpenCL, because it is really not easy to do so.
+
+<img width="1726" height="1140" alt="截图 2026-12-21 22-34-23" src="https://github.com/user-attachments/assets/85a992c1-2cdd-4b3d-b644-755a6bf5b881" />
+
+
 	# 1. 启用零拷贝显存直连 Vulkan 硬件光追 + 零依赖 FP16 神经降噪
 	export LD_LIBRARY_PATH=/home/jc/prismcl/build:/home/jc/cycles_deps/lib:$LD_LIBRARY_PATH
 	export CYCLES_PRISMCL_RT_MODE=vk_hwrt          # 可选: vk_hwrt | cwbvh8 | bvh2
