@@ -2,6 +2,16 @@
 
 This document summarizes the current state of the MLX and PyTorch OpenCL backend, highlighting key features, implemented primitives, and the overall progress. The backend aims to provide a complete, high‑performance OpenCL implementation of MLX’s core operations as well as PyTorch full compatibility, with a focus on portability, distributed training and top hardware performance.
 ---
+26/12/2026
+
+GEMM
+
+<img width="2244" height="1452" alt="clcutlass_gemm_i7_1165g7_all" src="https://github.com/user-attachments/assets/a237833c-55ab-41c9-bc85-46352361513f" />
+
+Better than Jensen's？
+
+<img width="3256" height="1320" alt="clcutlass_gemm_rtx4070_panels" src="https://github.com/user-attachments/assets/58a8a12c-abd0-420a-bc3b-0fdb32b1065d" />
+
 
 23/12/2026
 
